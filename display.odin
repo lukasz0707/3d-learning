@@ -5,7 +5,7 @@ import "core:math"
 import "core:slice"
 import "vendor:sdl2"
 
-FPS :: 150
+FPS :: 120
 FRAME_TARGET_TIME :: 1000 / FPS //ms
 
 // only used inside setup()
@@ -98,12 +98,37 @@ draw_grid :: proc(game_state: ^Game_State) {
 }
 
 draw_triangle :: proc(game_state: ^Game_State, triangle: [3]Vec2, color: Color) {
-	draw_line(game_state, i32(triangle[0].x), i32(triangle[0].y), i32(triangle[1].x), i32(triangle[1].y), color)
-	draw_line(game_state, i32(triangle[1].x), i32(triangle[1].y), i32(triangle[2].x), i32(triangle[2].y), color)
-	draw_line(game_state, i32(triangle[2].x), i32(triangle[2].y), i32(triangle[0].x), i32(triangle[0].y), color)
+	draw_line(
+		game_state,
+		i32(triangle[0].x),
+		i32(triangle[0].y),
+		i32(triangle[1].x),
+		i32(triangle[1].y),
+		color,
+	)
+	draw_line(
+		game_state,
+		i32(triangle[1].x),
+		i32(triangle[1].y),
+		i32(triangle[2].x),
+		i32(triangle[2].y),
+		color,
+	)
+	draw_line(
+		game_state,
+		i32(triangle[2].x),
+		i32(triangle[2].y),
+		i32(triangle[0].x),
+		i32(triangle[0].y),
+		color,
+	)
 }
 
-_fill_flat_bottom_triangle :: proc(game_state: ^Game_State, x0, y0, x1, y1, x2, y2: i32, color: Color) {
+_fill_flat_bottom_triangle :: proc(
+	game_state: ^Game_State,
+	x0, y0, x1, y1, x2, y2: i32,
+	color: Color,
+) {
 	dy1 := f32(y1 - y0)
 	dy2 := f32(y2 - y0)
 	if dy1 == 0 || dy2 == 0 do return
@@ -112,16 +137,20 @@ _fill_flat_bottom_triangle :: proc(game_state: ^Game_State, x0, y0, x1, y1, x2, 
 	inv_slope_2 := f32(x2 - x0) / dy2
 
 	x_start := f32(x0)
-	x_end   := f32(x0)
+	x_end := f32(x0)
 
 	for y := y0; y <= y2; y += 1 {
 		draw_line(game_state, i32(x_start), y, i32(x_end), y, color)
 		x_start += inv_slope_1
-		x_end   += inv_slope_2
+		x_end += inv_slope_2
 	}
 }
 
-_fill_flat_top_triangle :: proc(game_state: ^Game_State, x0, y0, x1, y1, x2, y2: i32, color: Color) {
+_fill_flat_top_triangle :: proc(
+	game_state: ^Game_State,
+	x0, y0, x1, y1, x2, y2: i32,
+	color: Color,
+) {
 	dy1 := f32(y2 - y0)
 	dy2 := f32(y2 - y1)
 	if dy1 == 0 || dy2 == 0 do return
@@ -130,12 +159,12 @@ _fill_flat_top_triangle :: proc(game_state: ^Game_State, x0, y0, x1, y1, x2, y2:
 	inv_slope_2 := f32(x2 - x1) / dy2
 
 	x_start := f32(x2)
-	x_end   := f32(x2)
+	x_end := f32(x2)
 
 	for y := y2; y >= y0; y -= 1 {
 		draw_line(game_state, i32(x_start), y, i32(x_end), y, color)
 		x_start -= inv_slope_1
-		x_end   -= inv_slope_2
+		x_end -= inv_slope_2
 	}
 }
 

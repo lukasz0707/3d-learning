@@ -1,9 +1,9 @@
 package main
 import "core:math"
-import "core:log"
 
 Vec2 :: [2]f32
 Vec3 :: [3]f32
+Vec4 :: [4]f32
 
 //
 // VEC2 IMPLEMENTATIONS
@@ -11,9 +11,9 @@ vec2_length :: proc(v: Vec2) -> f32 {
 	return math.sqrt(v.x * v.x + v.y * v.y)
 }
 
-vec2_normalize :: proc(v : ^Vec2) {
+vec2_normalize :: proc(v: ^Vec2) {
 	length := vec2_length(v^)
-	if length <=0 {
+	if length <= 0 {
 		return
 	}
 	v^ /= length
@@ -57,16 +57,20 @@ vec3_dot :: proc(a, b: Vec3) -> f32 {
 	return (a.x * b.x) + (a.y * b.y) + (a.z * b.z)
 }
 
-vec3_normalize :: proc(v : ^Vec3) {
+vec3_normalize :: proc(v: ^Vec3) {
 	length := vec3_length(v^)
-	if length <=0 {
+	if length <= 0 {
 		return
 	}
 	v^ /= length
 }
 
-// Recieves 3d vector and returns projected 2d point
-project :: proc(game_state: ^Game_State, point: Vec3) -> Vec2 {
-	fov_angle := game_state.camera.fov_angle
-	return Vec2{point.x * fov_angle / point.z, point.y * fov_angle / point.z}
+vec3_from_vec4 :: proc(v: Vec4) -> Vec3 {
+	return v.xyz
+}
+
+//
+// VEC4 IMPLEMENTATIONS
+vec4_from_vec3 :: proc(v: Vec3) -> Vec4 {
+	return {v.x, v.y, v.z, 1}
 }

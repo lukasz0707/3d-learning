@@ -19,29 +19,42 @@ CUBE_VERTICES :: [N_CUBE_VERTICES]Vec3 {
 N_CUBE_FACES :: 6 * 2 // 6 cube faces, 2 triangles per face
 CUBE_FACES :: [N_CUBE_FACES]Face {
 	// front
-	{0, 1, 2},
-	{0, 2, 3},
+	{{0, 1, 2}, 0xFFFF0000},
+	{{0, 2, 3}, 0xFFFF0000},
 	// right
-	{3, 2, 4},
-	{3, 4, 5},
+	{{3, 2, 4}, 0xFF00FF00},
+	{{3, 4, 5}, 0xFF00FF00},
 	// back
-	{5, 4, 6},
-	{5, 6, 7},
+	{{5, 4, 6}, 0xFF0000FF},
+	{{5, 6, 7}, 0xFF0000FF},
 	// left
-	{7, 6, 1},
-	{7, 1, 0},
+	{{7, 6, 1}, 0xFFFFFF00},
+	{{7, 1, 0}, 0xFFFFFF00},
 	// top
-	{1, 6, 4},
-	{1, 4, 2},
+	{{1, 6, 4}, 0xFFFF00FF},
+	{{1, 4, 2}, 0xFFFF00FF},
 	// bottom
-	{5, 7, 0},
-	{5, 0, 3},
+	{{5, 7, 0}, 0xFF00FFFF},
+	{{5, 0, 3}, 0xFF00FFFF},
 }
 
 Mesh :: struct {
-	vertices: [dynamic]Vec3,
-	faces:    [dynamic]Face,
-	rotation: Vec3,
+	vertices:    [dynamic]Vec3,
+	faces:       [dynamic]Face,
+	rotation:    Vec3,
+	scale:       Vec3,
+	translation: Vec3,
+}
+// no free required, handled by free_all
+mesh_populate :: proc(
+	game_state: ^Game_State,
+	rotation: Vec3 = {0, 0, 0},
+	scale: Vec3 = {1, 1, 1},
+	translation: Vec3 = {0, 0, 0},
+) {
+	game_state.mesh.rotation = rotation
+	game_state.mesh.scale = scale
+	game_state.mesh.translation = translation
 }
 
 cube_mesh_load_data :: proc(game_state: ^Game_State) {
@@ -89,9 +102,9 @@ load_obj_file_data :: proc(game_state: ^Game_State, filepath: string) -> bool {
 			if idx[2], ok = _parse_obj_vertex_index(tokens[3]); !ok do log.panic("_parse_obj_vertex_index")
 
 			// KEY CONVERSION: OBJ is 1-based, Odin arrays are 0-based
-			f.x = i32(idx[0]) - 1
-			f.y = i32(idx[1]) - 1
-			f.z = i32(idx[2]) - 1
+			f.face.x = i32(idx[0]) - 1
+			f.face.y = i32(idx[1]) - 1
+			f.face.z = i32(idx[2]) - 1
 
 			append(&game_state.mesh.faces, f)
 		}
