@@ -38,6 +38,7 @@ Game_State :: struct {
 	triangles_to_render:  Triangles_To_Render,
 	render_options:       Render_Options,
 	projection_matrix:    matrix_4x4,
+	light:                Light,
 }
 
 
@@ -121,6 +122,8 @@ setup :: proc(game_state: ^Game_State) {
 		zfar,
 	)
 
+	game_state.light.direction = {0, 0, 1}
+
 	game_state.previous_frame_time = sdl2.GetTicks()
 }
 
@@ -165,13 +168,13 @@ process_input :: proc(game_state: ^Game_State) {
 }
 
 update :: proc(game_state: ^Game_State) {
-	cube_mesh_load_data(game_state)
-	// load_obj_file_data(game_state, "./assets/cube.obj")
+	// cube_mesh_load_data(game_state)
+	load_obj_file_data(game_state, "./assets/f22.obj")
 
-	rotation_speed: f32 = 0.02
+	rotation_speed: f32 = 0.005
 
 	game_state.mesh.rotation.x += rotation_speed
-	game_state.mesh.rotation.y += rotation_speed
+	// game_state.mesh.rotation.y += rotation_speed
 	// game_state.mesh.rotation.z += rotation_speed
 	// game_state.mesh.scale.x += 0.002
 	// game_state.mesh.scale.y += 0.001
@@ -220,34 +223,35 @@ update :: proc(game_state: ^Game_State) {
 			transformed_vertices[j] = vec3_from_vec4(transformed_vertex)
 		}
 
+
+		vec_a := transformed_vertices[0] //     A
+		vec_b := transformed_vertices[1] //    / \
+		vec_c := transformed_vertices[2] //   C---B
+
+		vec_ab := vec_b - vec_a
+		vec_ac := vec_c - vec_a
+		vec3_normalize(&vec_ab)
+		vec3_normalize(&vec_ac)
+
+		// Compute the face normal using cross product to find perpendicular
+		normal := vec3_cross(vec_ab, vec_ac)
+		vec3_normalize(&normal)
+
+		// Find the vector between a point in the triangle and the camera origin
+		camera_ray := game_state.camera.position - vec_a
+
+		// calculate how alligned is camera ray and normal
+		dot_normal_camera := vec3_dot(normal, camera_ray)
 		if game_state.render_options.backface_culling {
-
-			vec_a := transformed_vertices[0] //     A
-			vec_b := transformed_vertices[1] //    / \
-			vec_c := transformed_vertices[2] //   C---B
-
-			vec_ab := vec_b - vec_a
-			vec_ac := vec_c - vec_a
-			vec3_normalize(&vec_ab)
-			vec3_normalize(&vec_ac)
-
-			// Compute the face normal using cross product to find perpendicular
-			normal := vec3_cross(vec_ab, vec_ac)
-			vec3_normalize(&normal)
-
-			// Find the vector between a point in the triangle and the camera origin
-			camera_ray := game_state.camera.position - vec_a
-
-			// calculate how alligned is camera ray and normal
-			dot_normal_camera := vec3_dot(normal, camera_ray)
 			// bypass the triangles that are looking away from the camera
 			if dot_normal_camera <= 0 {
 				continue
 			}
 		}
+		light_intensity_factor := -vec3_dot(normal, game_state.light.direction)
 
 		projected_triangle := Triangle {
-			color = face.color,
+			color = light_apply_intensity(face.color, light_intensity_factor),
 		}
 		// todo: add z index_ avg depth of vertices
 		projected_triangle.avg_depth =

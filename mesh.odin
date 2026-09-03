@@ -19,23 +19,23 @@ CUBE_VERTICES :: [N_CUBE_VERTICES]Vec3 {
 N_CUBE_FACES :: 6 * 2 // 6 cube faces, 2 triangles per face
 CUBE_FACES :: [N_CUBE_FACES]Face {
 	// front
-	{{0, 1, 2}, 0xFFFF0000},
-	{{0, 2, 3}, 0xFFFF0000},
+	{{0, 1, 2}, 0xFFFFFFFF},
+	{{0, 2, 3}, 0xFFFFFFFF},
 	// right
-	{{3, 2, 4}, 0xFF00FF00},
-	{{3, 4, 5}, 0xFF00FF00},
+	{{3, 2, 4}, 0xFFFFFFFF},
+	{{3, 4, 5}, 0xFFFFFFFF},
 	// back
-	{{5, 4, 6}, 0xFF0000FF},
-	{{5, 6, 7}, 0xFF0000FF},
+	{{5, 4, 6}, 0xFFFFFFFF},
+	{{5, 6, 7}, 0xFFFFFFFF},
 	// left
-	{{7, 6, 1}, 0xFFFFFF00},
-	{{7, 1, 0}, 0xFFFFFF00},
+	{{7, 6, 1}, 0xFFFFFFFF},
+	{{7, 1, 0}, 0xFFFFFFFF},
 	// top
-	{{1, 6, 4}, 0xFFFF00FF},
-	{{1, 4, 2}, 0xFFFF00FF},
+	{{1, 6, 4}, 0xFFFFFFFF},
+	{{1, 4, 2}, 0xFFFFFFFF},
 	// bottom
-	{{5, 7, 0}, 0xFF00FFFF},
-	{{5, 0, 3}, 0xFF00FFFF},
+	{{5, 7, 0}, 0xFFFFFFFF},
+	{{5, 0, 3}, 0xFFFFFFFF},
 }
 
 Mesh :: struct {
@@ -65,7 +65,6 @@ cube_mesh_load_data :: proc(game_state: ^Game_State) {
 		append(&game_state.mesh.faces, face)
 	}
 }
-
 
 load_obj_file_data :: proc(game_state: ^Game_State, filepath: string) -> bool {
 	data, err := os.read_entire_file_from_path(filepath, context.temp_allocator)
@@ -105,6 +104,7 @@ load_obj_file_data :: proc(game_state: ^Game_State, filepath: string) -> bool {
 			f.face.x = i32(idx[0]) - 1
 			f.face.y = i32(idx[1]) - 1
 			f.face.z = i32(idx[2]) - 1
+			f.color = 0xFFFFFFFF
 
 			append(&game_state.mesh.faces, f)
 		}
